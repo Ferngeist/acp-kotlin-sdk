@@ -226,7 +226,7 @@ internal class ClientSessionImpl(
      */
     internal fun trackState(notification: SessionUpdate) {
         // TODO remove together with the deprecated ClientSession.currentMode.
-        if (notification is SessionUpdate.CurrentModeUpdate) {
+        if (notification is SessionUpdate.CurrentModeUpdate && modesSupported) {
             _currentMode.value = notification.currentModeId
         }
         // TODO: add support for model updates, there is no type for it
