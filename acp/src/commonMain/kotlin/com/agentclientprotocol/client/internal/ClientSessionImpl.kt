@@ -14,11 +14,15 @@ import com.agentclientprotocol.protocol.Protocol
 import com.agentclientprotocol.protocol.invoke
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 
@@ -66,40 +70,62 @@ internal class ClientSessionImpl(
     override suspend fun prompt(
         content: List<ContentBlock>,
         _meta: JsonElement?,
-    ): Flow<Event> = channelFlow {
-        checkNotForgotten()
-        val promptSession = PromptSession(Channel(Channel.UNLIMITED))
-        if (!activePrompt.compareAndSet(null, promptSession)) error("There is active prompt execution")
-        holder.permissions.clearCancellation()
-        logger.trace { "Starting channel collection for prompt" }
-        val channelJob = launch {
-            for (event in promptSession.updateChannel) {
-                logger.trace { "Received update for prompt: ${event.update}" }
-                send(event)
+    ): Flow<Event> = flow {
+        /*
+         * A failing answer must not take the turn's updates with it. The agent puts every update of a turn on the
+         * wire before it answers, so the caller has to see them even when the answer is an error. An exception
+         * thrown out of channelFlow cancels the collection together with whatever is still buffered, so the
+         * failure leaves the producer as a value and is rethrown only after every update has been emitted.
+         */
+        var failure: Throwable? = null
+        emitAll(channelFlow {
+            checkNotForgotten()
+            val promptSession = PromptSession(Channel(Channel.UNLIMITED))
+            if (!activePrompt.compareAndSet(null, promptSession)) error("There is active prompt execution")
+            holder.permissions.clearCancellation()
+            logger.trace { "Starting channel collection for prompt" }
+            val channelJob = launch {
+                for (event in promptSession.updateChannel) {
+                    logger.trace { "Received update for prompt: ${event.update}" }
+                    send(event)
+                }
             }
-        }
-        try {
-            logger.trace { "Sending prompt request: $content" }
-            val promptResponse = AcpMethod.AgentMethods.V1.SessionPrompt(protocol, PromptRequest(sessionId, content, _meta = _meta))
-            logger.trace { "Received prompt response: $promptResponse" }
+            try {
+                logger.trace { "Sending prompt request: $content" }
+                val promptResponse = AcpMethod.AgentMethods.V1.SessionPrompt(protocol, PromptRequest(sessionId, content, _meta = _meta))
+                logger.trace { "Received prompt response: $promptResponse" }
 
-            /*
-             * The updates sent before the response have reached the holder, but some may still wait behind a slow
-             * delivery, such as a subagent's setup. Let them reach the turn, then close its channel and drain it, so
-             * the response event comes last.
-             */
-            holder.awaitLiveDeliveries()
-            logger.trace { "Closing prompt channel" }
-            endTurn(promptSession)
-            logger.trace { "Waiting for prompt channel to close" }
-            channelJob.join()
+                drainTurn(promptSession, channelJob)
 
-            send(Event.PromptResponseEvent(promptResponse))
-            close()
-        } finally {
-            endTurn(promptSession)
-            channelJob.cancel()
-        }
+                send(Event.PromptResponseEvent(promptResponse))
+                close()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                logger.trace(e) { "Prompt failed; draining the updates of the turn before the failure" }
+                failure = e
+                drainTurn(promptSession, channelJob)
+                close()
+            } finally {
+                endTurn(promptSession)
+                channelJob.cancel()
+            }
+        })
+        failure?.let { throw it }
+    }
+
+    /**
+     * Ends the turn once every update sent before its answer has reached the prompt flow.
+     *
+     * Those updates have reached the holder, but some may still wait behind a slow delivery, such as a subagent's
+     * setup. Let them reach the turn, then close its channel and drain it, so the turn's outcome comes last.
+     */
+    private suspend fun drainTurn(promptSession: PromptSession, channelJob: Job) {
+        holder.awaitLiveDeliveries()
+        logger.trace { "Closing prompt channel" }
+        endTurn(promptSession)
+        logger.trace { "Waiting for prompt channel to close" }
+        channelJob.join()
     }
 
     // Clears only this turn: a later turn may have registered while this one drained its updates.
