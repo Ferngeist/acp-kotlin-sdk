@@ -5,6 +5,7 @@ package com.agentclientprotocol.model.v2
 import com.agentclientprotocol.model.AuthStatusCapabilities
 import com.agentclientprotocol.annotations.UnstableApi
 import com.agentclientprotocol.model.AuthMethodId
+import com.agentclientprotocol.model.SessionSystemPromptCapabilities
 import com.agentclientprotocol.model.BooleanConfigOptionCapabilities
 import com.agentclientprotocol.model.ClientSessionCapabilities
 import com.agentclientprotocol.model.ElicitationCapabilities
@@ -173,6 +174,14 @@ class CapabilitiesConversionTest {
         assertEquals(v2, roundTripped)
         assertNull(baselineV2AgentCapabilities().toV1().sessionCapabilities.options)
         assertNull(baselineV1AgentCapabilities().toV2().session!!.options)
+    }
+
+    @Test
+    fun `v1 system prompt capability has no v2 form`() {
+        assertEquals(
+            "v1 SessionCapabilities.systemPrompt cannot be represented in v2",
+            fromV1Failure(baselineV1SessionCapabilities().copy(systemPrompt = SessionSystemPromptCapabilities())).message,
+        )
     }
 
     @Test

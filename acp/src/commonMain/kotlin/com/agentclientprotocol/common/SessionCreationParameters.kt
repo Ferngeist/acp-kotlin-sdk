@@ -3,6 +3,7 @@ package com.agentclientprotocol.common
 import com.agentclientprotocol.annotations.UnstableApi
 import com.agentclientprotocol.model.InitialSessionConfigOption
 import com.agentclientprotocol.model.McpServer
+import com.agentclientprotocol.model.SystemPrompt
 import kotlinx.serialization.json.JsonElement
 
 @Deprecated("Use SessionCreationParameters instead")
@@ -21,6 +22,8 @@ public typealias SessionParameters = SessionCreationParameters
  * @property mcpServers MCP servers to connect for this session
  * @property additionalDirectories optional additional workspace roots for this session
  * @property configOptions initial option values in request order
+ * @property systemPrompt optional client-provided instructions, only for agents that advertise
+ * `sessionCapabilities.systemPrompt`. Agents must fail the setup when they can't apply it
  * @property _meta optional request metadata
  */
 public class SessionCreationParameters @OptIn(UnstableApi::class) constructor(
@@ -30,5 +33,6 @@ public class SessionCreationParameters @OptIn(UnstableApi::class) constructor(
     public val additionalDirectories: List<String>? = null,
     @property:UnstableApi
     public val configOptions: List<InitialSessionConfigOption> = emptyList(),
+    public val systemPrompt: SystemPrompt? = null,
     public val _meta: JsonElement? = null,
 )

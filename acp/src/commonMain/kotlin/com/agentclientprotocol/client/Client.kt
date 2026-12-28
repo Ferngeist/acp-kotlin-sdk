@@ -506,7 +506,9 @@ public class Client(
      *
      * Nonempty [SessionCreationParameters.configOptions] require completed [initialize], the agent's
      * `sessionCapabilities.options` capability, and unique ids. Boolean values also require this client's
-     * `session.configOptions.boolean` capability. Failed checks throw `AcpExpectedError` locally before sending.
+     * `session.configOptions.boolean` capability. A [SessionCreationParameters.systemPrompt] needs nonempty content,
+     * completed [initialize] and the agent's `sessionCapabilities.systemPrompt` capability, with `mode.override` for
+     * [SystemPromptMode.OVERRIDE]. Failed checks throw `AcpExpectedError` locally before sending.
      *
      * @param sessionParameters parameters for creating a new session
      * @param operationsFactory creates the operations of the new session after the answer, see
@@ -526,6 +528,7 @@ public class Client(
                     mcpServers = sessionParameters.mcpServers,
                     additionalDirectories = sessionParameters.additionalDirectories,
                     configOptions = sessionParameters.configOptions,
+                    systemPrompt = sessionParameters.systemPrompt,
                     _meta = sessionParameters._meta,
                 ),
                 onResponse,
@@ -539,7 +542,7 @@ public class Client(
      * The operations get [SessionEvent.Setup] and the buffered updates as [ClientOperationsFactory] describes, which
      * also says when the call fails and what happens to the session's updates then.
      *
-     * Nonempty `configOptions` have the same local preconditions as [newSession].
+     * Nonempty `configOptions` and a `systemPrompt` have the same local preconditions as [newSession].
      *
      * @param sessionId the id of the existing session to load
      * @param sessionParameters parameters for loading the session
@@ -578,7 +581,7 @@ public class Client(
      * [globalSessionUpdateHandler], and [sessionId] can be loaded again. After this call has returned, a failure of
      * `notify` is logged, as for any live update.
      *
-     * Nonempty `configOptions` have the same local preconditions as [newSession].
+     * Nonempty `configOptions` and a `systemPrompt` have the same local preconditions as [newSession].
      *
      * @param sessionId the id of the existing session to load
      * @param sessionParameters parameters for loading the session
@@ -646,7 +649,7 @@ public class Client(
      * The operations get [SessionEvent.Setup] and the buffered updates as [ClientOperationsFactory] describes, which
      * also says when the call fails and what happens to the session's updates then.
      *
-     * Nonempty `configOptions` have the same local preconditions as [newSession].
+     * Nonempty `configOptions` and a `systemPrompt` have the same local preconditions as [newSession].
      *
      * @param sessionId the id of the session to fork
      * @param sessionParameters parameters for the forked session
@@ -669,6 +672,7 @@ public class Client(
                     mcpServers = sessionParameters.mcpServers,
                     additionalDirectories = sessionParameters.additionalDirectories,
                     configOptions = sessionParameters.configOptions,
+                    systemPrompt = sessionParameters.systemPrompt,
                     _meta = sessionParameters._meta,
                 ),
                 onResponse,
@@ -688,7 +692,7 @@ public class Client(
      *
      * This method is only available if the agent advertises the `session.resume` capability.
      *
-     * Nonempty `configOptions` have the same local preconditions as [newSession].
+     * Nonempty `configOptions` and a `systemPrompt` have the same local preconditions as [newSession].
      *
      * @param sessionId the id of the session to resume
      * @param sessionParameters parameters for resuming the session
@@ -719,7 +723,7 @@ public class Client(
      *
      * This method is only available if the agent advertises the `session.resume` capability.
      *
-     * Nonempty `configOptions` have the same local preconditions as [newSession].
+     * Nonempty `configOptions` and a `systemPrompt` have the same local preconditions as [newSession].
      *
      * @param sessionId the id of the session to resume
      * @param sessionParameters parameters for resuming the session
@@ -802,6 +806,7 @@ public class Client(
     ): ClientSession {
         // Before the opening call, so a call that sends nothing never buffers updates for unknown ids.
         requireInitialConfigOptionsSupport(sessionParameters.configOptions)
+        requireSystemPromptSupport(sessionParameters.systemPrompt)
 
         return sessions.withOpeningCall { call ->
             val claimedBeforeRequest = knownId?.let { sessions.claimBeforeRequest(call, it.sessionId, it.replayRequested, sessionParameters) }
@@ -855,6 +860,28 @@ public class Client(
         }
     }
 
+    /**
+     * Fails locally, before any request is sent, when [systemPrompt] cannot be sent to this agent: its content is
+     * empty, the agent did not advertise `sessionCapabilities.systemPrompt`, or it uses [SystemPromptMode.OVERRIDE]
+     * without `sessionCapabilities.systemPrompt.mode.override`. Other modes are passed through as is.
+     */
+    private suspend fun requireSystemPromptSupport(systemPrompt: SystemPrompt?) {
+        if (systemPrompt == null) return
+
+        if (systemPrompt.content.isEmpty()) {
+            acpFail("Cannot send systemPrompt with empty content")
+        }
+        // _agentInfo only completes on successful initialization, so awaiting it earlier could hang forever.
+        if (!_agentInfo.isCompleted) {
+            acpFail("Cannot send systemPrompt before initialization completes")
+        }
+        val capability = _agentInfo.await().capabilities.sessionCapabilities.systemPrompt
+            ?: acpFail("Cannot send systemPrompt: the agent did not advertise sessionCapabilities.systemPrompt")
+        if (systemPrompt.mode == SystemPromptMode.OVERRIDE && capability.mode?.override == null) {
+            acpFail("Cannot send systemPrompt in override mode: the agent did not advertise sessionCapabilities.systemPrompt.mode.override")
+        }
+    }
+
     internal fun requireBooleanConfigOptionSupport() {
         if (!_clientInfo.isCompleted || clientInfo.capabilities.session?.configOptions?.boolean == null) {
             acpFail("Cannot send boolean configOptions: client did not advertise session.configOptions.boolean")
@@ -868,6 +895,7 @@ public class Client(
             mcpServers = sessionParameters.mcpServers,
             additionalDirectories = sessionParameters.additionalDirectories,
             configOptions = sessionParameters.configOptions,
+            systemPrompt = sessionParameters.systemPrompt,
             _meta = sessionParameters._meta,
         )
 
@@ -878,6 +906,7 @@ public class Client(
             mcpServers = sessionParameters.mcpServers,
             additionalDirectories = sessionParameters.additionalDirectories,
             configOptions = sessionParameters.configOptions,
+            systemPrompt = sessionParameters.systemPrompt,
             _meta = sessionParameters._meta,
         )
 

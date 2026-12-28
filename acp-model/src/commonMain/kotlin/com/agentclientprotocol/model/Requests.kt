@@ -400,6 +400,7 @@ public data class NewSessionRequest(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = InitialSessionConfigOptionListSerializer::class)
     val configOptions: List<InitialSessionConfigOption> = emptyList(),
+    val systemPrompt: SystemPrompt? = null,
     override val _meta: JsonElement? = null,
 ) : AcpRequest
 
@@ -422,6 +423,7 @@ public data class LoadSessionRequest(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = InitialSessionConfigOptionListSerializer::class)
     val configOptions: List<InitialSessionConfigOption> = emptyList(),
+    val systemPrompt: SystemPrompt? = null,
     override val _meta: JsonElement? = null,
 ) : AcpRequest, AcpWithSessionId
 
@@ -935,6 +937,7 @@ public data class ForkSessionRequest(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = InitialSessionConfigOptionListSerializer::class)
     val configOptions: List<InitialSessionConfigOption> = emptyList(),
+    val systemPrompt: SystemPrompt? = null,
     override val _meta: JsonElement? = null,
 ) : AcpRequest, AcpWithSessionId
 
@@ -1054,6 +1057,7 @@ public data class ResumeSessionRequest(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = InitialSessionConfigOptionListSerializer::class)
     val configOptions: List<InitialSessionConfigOption> = emptyList(),
+    val systemPrompt: SystemPrompt? = null,
     override val _meta: JsonElement? = null,
 ) : AcpRequest, AcpWithSessionId
 

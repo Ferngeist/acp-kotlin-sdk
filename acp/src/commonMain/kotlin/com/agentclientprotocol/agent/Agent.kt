@@ -185,6 +185,7 @@ public class Agent(
                 mcpServers = params.mcpServers,
                 additionalDirectories = params.additionalDirectories,
                 configOptions = params.configOptions,
+                systemPrompt = params.systemPrompt,
                 _meta = params._meta,
             )
             val created = createSession(sessionParameters) { agentSupport.createSession(it) }
@@ -207,6 +208,7 @@ public class Agent(
                 mcpServers = params.mcpServers,
                 additionalDirectories = params.additionalDirectories,
                 configOptions = params.configOptions,
+                systemPrompt = params.systemPrompt,
                 _meta = params._meta,
             )
             val created = createSession(
@@ -284,6 +286,7 @@ public class Agent(
                 mcpServers = params.mcpServers,
                 additionalDirectories = params.additionalDirectories,
                 configOptions = params.configOptions,
+                systemPrompt = params.systemPrompt,
                 _meta = params._meta,
             )
             val created = createSession(sessionParameters) { agentSupport.forkSession(params.sessionId, sessionParameters) }
@@ -305,6 +308,7 @@ public class Agent(
                 mcpServers = params.mcpServers,
                 additionalDirectories = params.additionalDirectories,
                 configOptions = params.configOptions,
+                systemPrompt = params.systemPrompt,
                 _meta = params._meta,
             )
             val created = createSession(sessionParameters) { agentSupport.resumeSession(params.sessionId, sessionParameters) }
