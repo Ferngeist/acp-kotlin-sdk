@@ -52,6 +52,9 @@ import com.agentclientprotocol.model.SessionOptionsRequest
 import com.agentclientprotocol.model.SessionUpdate
 import com.agentclientprotocol.model.SetSessionConfigOptionRequest
 import com.agentclientprotocol.model.SetSessionModeRequest
+import com.agentclientprotocol.model.Notice
+import com.agentclientprotocol.model.NoticeSeverity
+import com.agentclientprotocol.model.SessionConfigOption
 import com.agentclientprotocol.model.SetSessionModelRequest
 import com.agentclientprotocol.model.StateUpdate
 import com.agentclientprotocol.model.StopReason
@@ -812,6 +815,17 @@ class AgentSubagentsTest {
             child.client.notify(update)
             assertEquals(SessionNotification(childId, update), f.nextNotification())
         }
+    }
+
+    @Test
+    fun `a child's updates follow the client's session capabilities`() = withSubagents { f ->
+        val child = announceChild(f, childId)
+        val notice = SessionUpdate.Notice(Notice(NoticeSeverity.Info, "Advisory"))
+
+        assertFailsWith<IllegalStateException> { child.client.notify(notice) }
+        child.client.notify(SessionUpdate.ConfigOptionUpdate(listOf(SessionConfigOption.boolean("enabled", "Enabled", true))))
+
+        assertEquals(SessionNotification(childId, SessionUpdate.ConfigOptionUpdate(emptyList())), f.nextNotification())
     }
 
     @Test

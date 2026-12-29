@@ -292,17 +292,9 @@ public fun SessionUpdate.toV1(): List<V1SessionUpdate> = when (this) {
     is SessionUpdate.SessionInfoUpdate -> listOf(update.toV1())
     is SessionUpdate.UsageUpdate -> listOf(update.toV1())
 
-    is SessionUpdate.Notice -> throw ProtocolConversionException(
-        "v2 SessionUpdate variant `notice` cannot be represented in v1"
-    )
-
-    is SessionUpdate.CompactionUpdate -> throw ProtocolConversionException(
-        "v2 SessionUpdate variant `compaction_update` cannot be represented in v1"
-    )
-
-    is SessionUpdate.CompactionSummaryChunk -> throw ProtocolConversionException(
-        "v2 SessionUpdate variant `compaction_summary_chunk` cannot be represented in v1"
-    )
+    is SessionUpdate.Notice -> listOf(V1SessionUpdate.Notice(notice.toV1()))
+    is SessionUpdate.CompactionUpdate -> listOf(V1SessionUpdate.CompactionUpdate(update.toV1()))
+    is SessionUpdate.CompactionSummaryChunk -> listOf(V1SessionUpdate.CompactionSummaryChunk(chunk.toV1()))
 
     is SessionUpdate.Unknown -> throw unknownV2EnumVariant("SessionUpdate", sessionUpdate)
 }
@@ -321,6 +313,9 @@ public fun SessionUpdate.toV1(): List<V1SessionUpdate> = when (this) {
  */
 @UnstableApi
 public fun V1SessionUpdate.toV2(): SessionUpdate = when (this) {
+    is V1SessionUpdate.Notice -> SessionUpdate.Notice(notice.toV2())
+    is V1SessionUpdate.CompactionUpdate -> SessionUpdate.CompactionUpdate(update.toV2())
+    is V1SessionUpdate.CompactionSummaryChunk -> SessionUpdate.CompactionSummaryChunk(chunk.toV2())
     is V1SessionUpdate.UserMessageChunk -> SessionUpdate.UserMessageChunk(
         toV2ContentChunk("user_message_chunk", content, messageId, _meta),
     )

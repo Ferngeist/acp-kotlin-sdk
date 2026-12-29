@@ -1330,14 +1330,18 @@ public final class com/agentclientprotocol/model/ClientNesCapabilities$Companion
 public final class com/agentclientprotocol/model/ClientSessionCapabilities : com/agentclientprotocol/model/AcpWithMeta {
 	public static final field Companion Lcom/agentclientprotocol/model/ClientSessionCapabilities$Companion;
 	public fun <init> ()V
-	public fun <init> (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;)V
-	public synthetic fun <init> (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;Lcom/agentclientprotocol/model/NoticeCapabilities;Lcom/agentclientprotocol/model/CompactionCapabilities;)V
+	public synthetic fun <init> (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;Lcom/agentclientprotocol/model/NoticeCapabilities;Lcom/agentclientprotocol/model/CompactionCapabilities;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;
 	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun copy (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;)Lcom/agentclientprotocol/model/ClientSessionCapabilities;
-	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/ClientSessionCapabilities;Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/agentclientprotocol/model/ClientSessionCapabilities;
+	public final fun component3 ()Lcom/agentclientprotocol/model/NoticeCapabilities;
+	public final fun component4 ()Lcom/agentclientprotocol/model/CompactionCapabilities;
+	public final fun copy (Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;Lcom/agentclientprotocol/model/NoticeCapabilities;Lcom/agentclientprotocol/model/CompactionCapabilities;)Lcom/agentclientprotocol/model/ClientSessionCapabilities;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/ClientSessionCapabilities;Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;Lkotlinx/serialization/json/JsonElement;Lcom/agentclientprotocol/model/NoticeCapabilities;Lcom/agentclientprotocol/model/CompactionCapabilities;ILjava/lang/Object;)Lcom/agentclientprotocol/model/ClientSessionCapabilities;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompaction ()Lcom/agentclientprotocol/model/CompactionCapabilities;
 	public final fun getConfigOptions ()Lcom/agentclientprotocol/model/SessionConfigOptionsCapabilities;
+	public final fun getNotices ()Lcom/agentclientprotocol/model/NoticeCapabilities;
 	public fun get_meta ()Lkotlinx/serialization/json/JsonElement;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1462,6 +1466,134 @@ public final synthetic class com/agentclientprotocol/model/CloseSessionResponse$
 }
 
 public final class com/agentclientprotocol/model/CloseSessionResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/CompactionCapabilities : com/agentclientprotocol/model/AcpWithMeta {
+	public static final field Companion Lcom/agentclientprotocol/model/CompactionCapabilities$Companion;
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;)Lcom/agentclientprotocol/model/CompactionCapabilities;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/CompactionCapabilities;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/agentclientprotocol/model/CompactionCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get_meta ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/agentclientprotocol/model/CompactionCapabilities$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/CompactionCapabilities$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/agentclientprotocol/model/CompactionCapabilities;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/agentclientprotocol/model/CompactionCapabilities;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/CompactionCapabilities$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class com/agentclientprotocol/model/CompactionStatus {
+	public static final field Companion Lcom/agentclientprotocol/model/CompactionStatus$Companion;
+	public abstract fun getValue ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$Cancelled : com/agentclientprotocol/model/CompactionStatus {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/CompactionStatus$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$Completed : com/agentclientprotocol/model/CompactionStatus {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/CompactionStatus$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$Failed : com/agentclientprotocol/model/CompactionStatus {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/CompactionStatus$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$InProgress : com/agentclientprotocol/model/CompactionStatus {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/CompactionStatus$InProgress;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionStatus$Unknown : com/agentclientprotocol/model/CompactionStatus {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/agentclientprotocol/model/CompactionStatus$Unknown;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/CompactionStatus$Unknown;Ljava/lang/String;ILjava/lang/Object;)Lcom/agentclientprotocol/model/CompactionStatus$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionSummaryChunk : com/agentclientprotocol/model/AcpWithMeta {
+	public static final field Companion Lcom/agentclientprotocol/model/CompactionSummaryChunk$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/agentclientprotocol/model/ContentBlock;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/agentclientprotocol/model/ContentBlock;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/agentclientprotocol/model/ContentBlock;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lcom/agentclientprotocol/model/ContentBlock;Lkotlinx/serialization/json/JsonObject;)Lcom/agentclientprotocol/model/CompactionSummaryChunk;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/CompactionSummaryChunk;Ljava/lang/String;Lcom/agentclientprotocol/model/ContentBlock;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/agentclientprotocol/model/CompactionSummaryChunk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompactionId ()Ljava/lang/String;
+	public final fun getContent ()Lcom/agentclientprotocol/model/ContentBlock;
+	public synthetic fun get_meta ()Lkotlinx/serialization/json/JsonElement;
+	public fun get_meta ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionSummaryChunk$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/CompactionUpdate {
+	public static final field Companion Lcom/agentclientprotocol/model/CompactionUpdate$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/agentclientprotocol/model/CompactionStatus;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/agentclientprotocol/model/CompactionStatus;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/agentclientprotocol/model/CompactionStatus;
+	public final fun component3 ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public final fun component4 ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public final fun component5 ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public final fun copy (Ljava/lang/String;Lcom/agentclientprotocol/model/CompactionStatus;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;)Lcom/agentclientprotocol/model/CompactionUpdate;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/CompactionUpdate;Ljava/lang/String;Lcom/agentclientprotocol/model/CompactionStatus;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;Lcom/agentclientprotocol/model/MaybeUndefined;ILjava/lang/Object;)Lcom/agentclientprotocol/model/CompactionUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompactionId ()Ljava/lang/String;
+	public final fun getError ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public final fun getStatus ()Lcom/agentclientprotocol/model/CompactionStatus;
+	public final fun getSummary ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public final fun get_meta ()Lcom/agentclientprotocol/model/MaybeUndefined;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/CompactionUpdate$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -5209,6 +5341,103 @@ public final class com/agentclientprotocol/model/NewSessionResponse$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/agentclientprotocol/model/Notice : com/agentclientprotocol/model/AcpWithMeta {
+	public static final field Companion Lcom/agentclientprotocol/model/Notice$Companion;
+	public fun <init> (Lcom/agentclientprotocol/model/NoticeSeverity;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lcom/agentclientprotocol/model/NoticeSeverity;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/agentclientprotocol/model/NoticeSeverity;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Lcom/agentclientprotocol/model/NoticeSeverity;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcom/agentclientprotocol/model/Notice;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/Notice;Lcom/agentclientprotocol/model/NoticeSeverity;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/agentclientprotocol/model/Notice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getSeverity ()Lcom/agentclientprotocol/model/NoticeSeverity;
+	public final fun getTitle ()Ljava/lang/String;
+	public synthetic fun get_meta ()Lkotlinx/serialization/json/JsonElement;
+	public fun get_meta ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/Notice$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/NoticeCapabilities : com/agentclientprotocol/model/AcpWithMeta {
+	public static final field Companion Lcom/agentclientprotocol/model/NoticeCapabilities$Companion;
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;)Lcom/agentclientprotocol/model/NoticeCapabilities;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/NoticeCapabilities;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/agentclientprotocol/model/NoticeCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get_meta ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/agentclientprotocol/model/NoticeCapabilities$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/NoticeCapabilities$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/agentclientprotocol/model/NoticeCapabilities;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/agentclientprotocol/model/NoticeCapabilities;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/NoticeCapabilities$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class com/agentclientprotocol/model/NoticeSeverity {
+	public static final field Companion Lcom/agentclientprotocol/model/NoticeSeverity$Companion;
+	public abstract fun getValue ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/NoticeSeverity$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/NoticeSeverity$Error : com/agentclientprotocol/model/NoticeSeverity {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/NoticeSeverity$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/NoticeSeverity$Info : com/agentclientprotocol/model/NoticeSeverity {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/NoticeSeverity$Info;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/NoticeSeverity$Unknown : com/agentclientprotocol/model/NoticeSeverity {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/agentclientprotocol/model/NoticeSeverity$Unknown;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/NoticeSeverity$Unknown;Ljava/lang/String;ILjava/lang/Object;)Lcom/agentclientprotocol/model/NoticeSeverity$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/NoticeSeverity$Warning : com/agentclientprotocol/model/NoticeSeverity {
+	public static final field INSTANCE Lcom/agentclientprotocol/model/NoticeSeverity$Warning;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/agentclientprotocol/model/NumberPropertySchema {
 	public static final field Companion Lcom/agentclientprotocol/model/NumberPropertySchema$Companion;
 	public fun <init> ()V
@@ -7636,6 +7865,28 @@ public final class com/agentclientprotocol/model/SessionUpdate$AvailableCommands
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/agentclientprotocol/model/SessionUpdate$CompactionSummaryChunk : com/agentclientprotocol/model/SessionUpdate {
+	public fun <init> (Lcom/agentclientprotocol/model/CompactionSummaryChunk;)V
+	public final fun component1 ()Lcom/agentclientprotocol/model/CompactionSummaryChunk;
+	public final fun copy (Lcom/agentclientprotocol/model/CompactionSummaryChunk;)Lcom/agentclientprotocol/model/SessionUpdate$CompactionSummaryChunk;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/SessionUpdate$CompactionSummaryChunk;Lcom/agentclientprotocol/model/CompactionSummaryChunk;ILjava/lang/Object;)Lcom/agentclientprotocol/model/SessionUpdate$CompactionSummaryChunk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChunk ()Lcom/agentclientprotocol/model/CompactionSummaryChunk;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/agentclientprotocol/model/SessionUpdate$CompactionUpdate : com/agentclientprotocol/model/SessionUpdate {
+	public fun <init> (Lcom/agentclientprotocol/model/CompactionUpdate;)V
+	public final fun component1 ()Lcom/agentclientprotocol/model/CompactionUpdate;
+	public final fun copy (Lcom/agentclientprotocol/model/CompactionUpdate;)Lcom/agentclientprotocol/model/SessionUpdate$CompactionUpdate;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/SessionUpdate$CompactionUpdate;Lcom/agentclientprotocol/model/CompactionUpdate;ILjava/lang/Object;)Lcom/agentclientprotocol/model/SessionUpdate$CompactionUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUpdate ()Lcom/agentclientprotocol/model/CompactionUpdate;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/agentclientprotocol/model/SessionUpdate$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
@@ -7695,6 +7946,17 @@ public final synthetic class com/agentclientprotocol/model/SessionUpdate$Current
 
 public final class com/agentclientprotocol/model/SessionUpdate$CurrentModeUpdate$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/agentclientprotocol/model/SessionUpdate$Notice : com/agentclientprotocol/model/SessionUpdate {
+	public fun <init> (Lcom/agentclientprotocol/model/Notice;)V
+	public final fun component1 ()Lcom/agentclientprotocol/model/Notice;
+	public final fun copy (Lcom/agentclientprotocol/model/Notice;)Lcom/agentclientprotocol/model/SessionUpdate$Notice;
+	public static synthetic fun copy$default (Lcom/agentclientprotocol/model/SessionUpdate$Notice;Lcom/agentclientprotocol/model/Notice;ILjava/lang/Object;)Lcom/agentclientprotocol/model/SessionUpdate$Notice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNotice ()Lcom/agentclientprotocol/model/Notice;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/agentclientprotocol/model/SessionUpdate$PlanRemoved : com/agentclientprotocol/model/SessionUpdate, com/agentclientprotocol/model/AcpWithMeta {
@@ -15254,6 +15516,15 @@ public final class com/agentclientprotocol/model/v2/conversion/NesConversionsKt 
 	public static final fun toV2 (Lcom/agentclientprotocol/model/NesRejectReason;)Lcom/agentclientprotocol/model/v2/NesRejectReason;
 	public static final fun toV2 (Lcom/agentclientprotocol/model/NesSuggestion;)Lcom/agentclientprotocol/model/v2/NesSuggestion;
 	public static final fun toV2 (Lcom/agentclientprotocol/model/NesTriggerKind;)Lcom/agentclientprotocol/model/v2/NesTriggerKind;
+}
+
+public final class com/agentclientprotocol/model/v2/conversion/NoticeAndCompactionConversionsKt {
+	public static final fun toV1 (Lcom/agentclientprotocol/model/v2/CompactionSummaryChunk;)Lcom/agentclientprotocol/model/CompactionSummaryChunk;
+	public static final fun toV1 (Lcom/agentclientprotocol/model/v2/CompactionUpdate;)Lcom/agentclientprotocol/model/CompactionUpdate;
+	public static final fun toV1 (Lcom/agentclientprotocol/model/v2/Notice;)Lcom/agentclientprotocol/model/Notice;
+	public static final fun toV2 (Lcom/agentclientprotocol/model/CompactionSummaryChunk;)Lcom/agentclientprotocol/model/v2/CompactionSummaryChunk;
+	public static final fun toV2 (Lcom/agentclientprotocol/model/CompactionUpdate;)Lcom/agentclientprotocol/model/v2/CompactionUpdate;
+	public static final fun toV2 (Lcom/agentclientprotocol/model/Notice;)Lcom/agentclientprotocol/model/v2/Notice;
 }
 
 public final class com/agentclientprotocol/model/v2/conversion/PlanConversionsKt {

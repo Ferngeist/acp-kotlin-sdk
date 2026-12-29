@@ -1,5 +1,6 @@
 package com.agentclientprotocol.agent.internal
 
+import com.agentclientprotocol.agent.filterSupportedBy
 import com.agentclientprotocol.annotations.UnstableApi
 import com.agentclientprotocol.common.ClientSessionOperations
 import com.agentclientprotocol.common.SessionEvent
@@ -33,6 +34,29 @@ internal open class RemoteClientSessionOperations(
     }
 
     /**
+     * Checks and adapts [update] to the client's `session` capabilities, for root and subagent sessions alike:
+     * notices and compaction updates need their opt-in, and unsupported boolean config options are dropped.
+     *
+     * @throws IllegalStateException for an update that needs a missing capability
+     */
+    @OptIn(UnstableApi::class)
+    protected fun adaptToClient(update: SessionUpdate): SessionUpdate {
+        when (update) {
+            is SessionUpdate.Notice -> check(clientCapabilities.session?.notices != null) {
+                "Client does not support session.notices capability"
+            }
+            is SessionUpdate.CompactionUpdate, is SessionUpdate.CompactionSummaryChunk ->
+                check(clientCapabilities.session?.compaction != null) {
+                    "Client does not support session.compaction capability"
+                }
+            is SessionUpdate.ConfigOptionUpdate ->
+                return update.copy(configOptions = update.configOptions.filterSupportedBy(clientCapabilities))
+            else -> Unit
+        }
+        return update
+    }
+
+    /**
      * Sends the update of [event] for this root session. Every root path sends through here, the prompt flow and the
      * replay too, so a root's subagents rules are checked once:
      * - a [SessionUpdate.SubagentUpdate] is rejected, so the SDK sees every announcement and grant;
@@ -40,7 +64,7 @@ internal open class RemoteClientSessionOperations(
      *   (https://agentclientprotocol.com/protocol/v1/subagents#checking-support).
      *
      * @throws IllegalArgumentException for a [SessionUpdate.SubagentUpdate]
-     * @throws IllegalStateException for an update that needs the missing `subagents` capability, or for
+     * @throws IllegalStateException for an update that needs a missing client capability, or for
      * [SessionEvent.Setup], which only the client runtime delivers
      */
     @OptIn(UnstableApi::class)
@@ -55,7 +79,7 @@ internal open class RemoteClientSessionOperations(
         if (clientCapabilities.subagents == null && notification.needsSubagentsCapability()) {
             error("Client does not support subagents capability")
         }
-        AcpMethod.ClientMethods.V1.SessionUpdate(rpc, SessionNotification(sessionId, notification, _meta))
+        AcpMethod.ClientMethods.V1.SessionUpdate(rpc, SessionNotification(sessionId, adaptToClient(notification), _meta))
     }
 
     override suspend fun fsReadTextFile(
@@ -206,7 +230,7 @@ internal class SubagentClientOperations(
             }
             subagent.sendSubagentUpdate(notification, _meta)
         } else {
-            subagent.sendSessionUpdate(notification, _meta)
+            subagent.sendSessionUpdate(adaptToClient(notification), _meta)
         }
     }
 }

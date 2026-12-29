@@ -87,6 +87,19 @@ fun SessionUpdate.render() {
             println("Session message ${this.messageId.value}: ${this.content.render()}")
         }
 
+        is SessionUpdate.Notice -> {
+            println("Notice [${notice.severity.value}]: ${notice.title}")
+            notice.description?.let(::println)
+        }
+
+        is SessionUpdate.CompactionUpdate -> {
+            println("Compaction ${update.compactionId}: ${update.status.value}")
+        }
+
+        is SessionUpdate.CompactionSummaryChunk -> {
+            println("Compaction ${chunk.compactionId}: ${chunk.content.render()}")
+        }
+
         is SessionUpdate.UnknownSessionUpdate -> {
             println("Unknown session update: ${this.sessionUpdateType}")
         }

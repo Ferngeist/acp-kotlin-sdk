@@ -144,6 +144,7 @@ Lifecycle correctness is part of the public behavior. Changes to startup, cancel
 - Reject new sends after shutdown begins, while allowing already accepted work to follow the transport's documented drain behavior.
 - Keep frame-local serialization or send failures local. Propagate the affected operation's error without closing the whole protocol unless the transport or parent lifecycle has actually ended.
 - Treat successful notification/transport send as queue acceptance unless the transport contract says otherwise.
+- Filter v1 config-option payloads through `filterSupportedBy`: boolean options require `clientCapabilities.session.configOptions.boolean`. Apply this to session-opening responses, set-config responses, and direct or prompt-flow updates.
 - Preserve coroutine cancellation. Catch `CancellationException` only to add required cleanup or protocol behavior, then rethrow it.
 - Put caller-local cleanup in `finally` when it must survive success, failure, and cancellation.
 - Register lifecycle callbacks only after all state they may access is initialized.

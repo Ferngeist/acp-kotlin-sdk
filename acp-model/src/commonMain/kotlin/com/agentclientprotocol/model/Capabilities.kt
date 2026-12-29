@@ -10,7 +10,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
@@ -125,13 +127,39 @@ public data class SessionConfigOptionsCapabilities(
 ) : AcpWithMeta
 
 /**
- * Session-related capabilities supported by the client.
+ * Session-related capabilities supported by the client. Each marker opts in independently.
+ *
+ * Advertise a marker only when the application implements its complete handling contract.
  */
 @Serializable(with = ClientSessionCapabilitiesSerializer::class)
 public data class ClientSessionCapabilities(
     val configOptions: SessionConfigOptionsCapabilities? = null,
-    override val _meta: JsonElement? = null
+    override val _meta: JsonElement? = null,
+    val notices: NoticeCapabilities? = null,
+    val compaction: CompactionCapabilities? = null,
 ) : AcpWithMeta
+
+/**
+ * Client support for presenting live notices. An empty object advertises support.
+ */
+@Serializable
+public data class NoticeCapabilities(
+    override val _meta: JsonElement? = null,
+) : AcpWithMeta
+
+/**
+ * Client support for retained compaction entities, patches, and summary chunks.
+ */
+@Serializable
+public data class CompactionCapabilities(
+    override val _meta: JsonElement? = null,
+) : AcpWithMeta
+
+private fun JsonObjectBuilder.putCapabilityMeta(meta: JsonElement?) {
+    if (meta == null) return
+    require(meta is JsonObject || meta is JsonNull) { "Capability metadata must be an object or null" }
+    put("_meta", meta)
+}
 
 internal object BooleanConfigOptionCapabilitiesSerializer : JsonObjectSerializer<BooleanConfigOptionCapabilities>(
     "com.agentclientprotocol.model.BooleanConfigOptionCapabilities",
@@ -140,7 +168,7 @@ internal object BooleanConfigOptionCapabilitiesSerializer : JsonObjectSerializer
         BooleanConfigOptionCapabilities(_meta = obj.lenientMeta())
 
     override fun encode(json: Json, value: BooleanConfigOptionCapabilities): JsonObject = buildJsonObject {
-        value._meta?.let { put("_meta", it) }
+        putCapabilityMeta(value._meta)
     }
 }
 
@@ -155,7 +183,7 @@ internal object SessionConfigOptionsCapabilitiesSerializer : JsonObjectSerialize
 
     override fun encode(json: Json, value: SessionConfigOptionsCapabilities): JsonObject = buildJsonObject {
         value.boolean?.let { put("boolean", json.encodeToJsonElement(BooleanConfigOptionCapabilities.serializer(), it)) }
-        value._meta?.let { put("_meta", it) }
+        putCapabilityMeta(value._meta)
     }
 }
 
@@ -166,13 +194,17 @@ internal object ClientSessionCapabilitiesSerializer : JsonObjectSerializer<Clien
         ClientSessionCapabilities(
             configOptions = obj.decodeOrNull(json, "configOptions", SessionConfigOptionsCapabilities.serializer()),
             _meta = obj.lenientMeta(),
+            notices = obj.decodeOrNull(json, "notices", NoticeCapabilities.serializer()),
+            compaction = obj.decodeOrNull(json, "compaction", CompactionCapabilities.serializer()),
         )
 
     override fun encode(json: Json, value: ClientSessionCapabilities): JsonObject = buildJsonObject {
         value.configOptions?.let {
             put("configOptions", json.encodeToJsonElement(SessionConfigOptionsCapabilities.serializer(), it))
         }
-        value._meta?.let { put("_meta", it) }
+        value.notices?.let { put("notices", json.encodeToJsonElement(NoticeCapabilities.serializer(), it)) }
+        value.compaction?.let { put("compaction", json.encodeToJsonElement(CompactionCapabilities.serializer(), it)) }
+        putCapabilityMeta(value._meta)
     }
 }
 

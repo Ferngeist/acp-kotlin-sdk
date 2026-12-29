@@ -196,7 +196,7 @@ public class Agent(
                     sessionId = session.sessionId,
                     modes = session.asModeState(),
                     models = session.asModelState(),
-                    configOptions = session.asConfigOptionsState()
+                    configOptions = session.asConfigOptionsState(getClientInfoOrThrow().capabilities)
                 )
             }
         }
@@ -222,7 +222,7 @@ public class Agent(
     //                sessionId = session.sessionId,
                     modes = session.asModeState(),
                     models = session.asModelState(),
-                    configOptions = session.asConfigOptionsState()
+                    configOptions = session.asConfigOptionsState(getClientInfoOrThrow().capabilities)
                 )
             }
         }
@@ -295,7 +295,7 @@ public class Agent(
                     sessionId = session.sessionId,
                     modes = session.asModeState(),
                     models = session.asModelState(),
-                    configOptions = session.asConfigOptionsState()
+                    configOptions = session.asConfigOptionsState(getClientInfoOrThrow().capabilities)
                 )
             }
         }
@@ -316,7 +316,7 @@ public class Agent(
                 ResumeSessionResponse(
                     modes = session.asModeState(),
                     models = session.asModelState(),
-                    configOptions = session.asConfigOptionsState()
+                    configOptions = session.asConfigOptionsState(getClientInfoOrThrow().capabilities)
                 )
             }
         }
@@ -325,7 +325,8 @@ public class Agent(
         protocol.setRequestHandler(AcpMethod.AgentMethods.V1.SessionSetConfigOption) { params: SetSessionConfigOptionRequest ->
             val session = getSessionOrThrow(params.sessionId)
             return@setRequestHandler session.executeWithSession {
-                session.agentSession.setConfigOption(params.configId, params.value, params._meta)
+                val response = session.agentSession.setConfigOption(params.configId, params.value, params._meta)
+                response.copy(configOptions = response.configOptions.filterSupportedBy(getClientInfoOrThrow().capabilities))
             }
         }
 

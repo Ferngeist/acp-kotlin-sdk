@@ -61,6 +61,32 @@ dependencies {
 
 > **Snapshot builds:** When consuming the `-SNAPSHOT` artifacts outside Maven Central, add the repository that hosts your snapshot (e.g. GitHub Packages or an internal mirror).
 
+## V1 client session capabilities
+
+Advertise optional session features through `ClientCapabilities.session`:
+
+```kotlin
+import com.agentclientprotocol.model.*
+
+val capabilities = ClientCapabilities(
+    session = ClientSessionCapabilities(
+        notices = NoticeCapabilities(),
+        compaction = CompactionCapabilities(),
+        configOptions = SessionConfigOptionsCapabilities(
+            boolean = BooleanConfigOptionCapabilities(),
+        ),
+    ),
+)
+```
+
+Each marker opts in independently; omitted or `null` markers mean unsupported. The boolean
+marker advertises that the client can display boolean configuration options and send boolean
+values through `session/set_config_option`. Select options remain baseline functionality.
+The v1 agent omits boolean options from session responses and updates when that marker is absent.
+Only advertise features your application handles. V1-to-v2 capability conversion drops these
+markers because the features are baseline in v2, and rejects their metadata when it has no
+v2 representation.
+
 ## Quick start
 
 ### Write your first agent

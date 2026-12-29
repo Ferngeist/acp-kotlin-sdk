@@ -356,8 +356,10 @@ public fun ClientCapabilities.toV1(): V1ClientCapabilities = V1ClientCapabilitie
 /**
  * Converts these v1 client capabilities to their v2 equivalent.
  *
- * Boolean config options are baseline in v2, so a v1 client without `session.configOptions.boolean`
- * becomes a v2 client that supports them: the missing opt-in has no v2 representation.
+ * Notices, compaction and boolean config options are baseline in v2, so their v1 markers are
+ * dropped, and a v1 client without them becomes a v2 client that supports them: the missing
+ * opt-in has no v2 representation.
+ * Session or marker metadata is rejected because v2 has no corresponding group.
  *
  * @throws ProtocolConversionException if `fs`, `terminal`, `plan` or `subagents` advertise
  * support — the `fs` and `terminal` method families were removed in v2, `plan_update` became
@@ -365,6 +367,12 @@ public fun ClientCapabilities.toV1(): V1ClientCapabilities = V1ClientCapabilitie
  */
 @UnstableApi
 public fun V1ClientCapabilities.toV2(): ClientCapabilities {
+    if (session?._meta != null || session?.notices?._meta != null || session?.compaction?._meta != null) {
+        throw unrepresentableV1Field("ClientCapabilities", "session._meta or marker metadata")
+    }
+    if (session?.configOptions?._meta != null || session?.configOptions?.boolean?._meta != null) {
+        throw unrepresentableV1Field("ClientCapabilities", "session.configOptions metadata")
+    }
     if (fs != null && fs != FileSystemCapability()) throw unrepresentableV1Field("ClientCapabilities", "fs")
     if (terminal) throw unrepresentableV1Field("ClientCapabilities", "terminal")
     if (planCapabilities != null) throw unrepresentableV1Field("ClientCapabilities", "plan")

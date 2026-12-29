@@ -369,6 +369,21 @@ public sealed class SessionUpdate {
     ) : SessionUpdate(), AcpWithMeta
 
     /**
+     * A live advisory independent of prompt completion and conversation history.
+     */
+    public data class Notice(val notice: com.agentclientprotocol.model.Notice) : SessionUpdate()
+
+    /**
+     * Creates or patches a retained compaction entity in receive order.
+     */
+    public data class CompactionUpdate(val update: com.agentclientprotocol.model.CompactionUpdate) : SessionUpdate()
+
+    /**
+     * Appends a content block to a retained compaction summary.
+     */
+    public data class CompactionSummaryChunk(val chunk: com.agentclientprotocol.model.CompactionSummaryChunk) : SessionUpdate()
+
+    /**
      * Unknown session update for forward compatibility.
      * 
      * Captures any session update type not recognized by this SDK version.
@@ -414,6 +429,9 @@ internal object SessionUpdateSerializer : KSerializer<SessionUpdate> {
             is SessionUpdate.SubagentUpdate -> tagged("subagent_update", SessionUpdate.SubagentUpdate.serializer(), value)
             is SessionUpdate.SessionMessage -> tagged("session_message", SessionUpdate.SessionMessage.serializer(), value)
             is SessionUpdate.SessionMessageChunk -> tagged("session_message_chunk", SessionUpdate.SessionMessageChunk.serializer(), value)
+            is SessionUpdate.Notice -> tagged("notice", com.agentclientprotocol.model.Notice.serializer(), value.notice)
+            is SessionUpdate.CompactionUpdate -> tagged("compaction_update", com.agentclientprotocol.model.CompactionUpdate.serializer(), value.update)
+            is SessionUpdate.CompactionSummaryChunk -> tagged("compaction_summary_chunk", com.agentclientprotocol.model.CompactionSummaryChunk.serializer(), value.chunk)
             is SessionUpdate.UnknownSessionUpdate -> {
                 // For unknown, use the stored type and raw JSON
                 buildJsonObject {
@@ -508,6 +526,15 @@ internal object SessionUpdateSerializer : KSerializer<SessionUpdate> {
             "session_message_chunk" -> ACPJson.decodeFromJsonElement(
                 SessionUpdate.SessionMessageChunk.serializer(),
                 jsonObject
+            )
+            "notice" -> SessionUpdate.Notice(
+                ACPJson.decodeFromJsonElement(com.agentclientprotocol.model.Notice.serializer(), jsonObject)
+            )
+            "compaction_update" -> SessionUpdate.CompactionUpdate(
+                ACPJson.decodeFromJsonElement(com.agentclientprotocol.model.CompactionUpdate.serializer(), jsonObject)
+            )
+            "compaction_summary_chunk" -> SessionUpdate.CompactionSummaryChunk(
+                ACPJson.decodeFromJsonElement(com.agentclientprotocol.model.CompactionSummaryChunk.serializer(), jsonObject)
             )
             else -> {
                 // Unknown session update type - capture it for forward compatibility

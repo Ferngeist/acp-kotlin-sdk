@@ -222,7 +222,8 @@ internal class ClientSessionImpl(
         }
         val response = AcpMethod.AgentMethods.V1.SessionSetConfigOption(protocol, SetSessionConfigOptionRequest(sessionId, configId, value, _meta))
         // TODO remove together with the deprecated ClientSession.configOptions.
-        _configOptions.value = response.configOptions
+        // A session that opened without config options has no state to update; the response still carries them.
+        if (configOptionsSupported) _configOptions.value = response.configOptions
         return response
     }
 

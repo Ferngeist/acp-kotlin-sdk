@@ -219,5 +219,9 @@ public suspend fun AgentSession.setConfigOption(configId: SessionConfigId, value
     setConfigOption(configId, SessionConfigOptionValue.StringValue(value.value), _meta)
 
 @UnstableApi
-internal fun AgentSession.asConfigOptionsState(): List<SessionConfigOption>? =
-    configOptions.takeIf { it.isNotEmpty() }
+internal fun AgentSession.asConfigOptionsState(clientCapabilities: ClientCapabilities): List<SessionConfigOption>? =
+    configOptions.filterSupportedBy(clientCapabilities).takeIf { it.isNotEmpty() }
+
+@OptIn(UnstableApi::class)
+internal fun List<SessionConfigOption>.filterSupportedBy(clientCapabilities: ClientCapabilities): List<SessionConfigOption> =
+    if (clientCapabilities.session?.configOptions?.boolean != null) this else filterNot { it is SessionConfigOption.BooleanOption }

@@ -10,14 +10,18 @@ import com.agentclientprotocol.client.*
 import com.agentclientprotocol.common.*
 import com.agentclientprotocol.framework.ProtocolDriver
 import com.agentclientprotocol.model.*
+import com.agentclientprotocol.protocol.invoke
 import com.agentclientprotocol.protocol.jsonRpcRequest
 import com.agentclientprotocol.rpc.RequestId
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.serialization.json.JsonElement
 import kotlin.test.*
 
@@ -64,6 +68,153 @@ class TestAgentSupport(val capabilities: AgentCapabilities = AgentCapabilities()
 
 
 abstract class FeaturesTest(protocolDriver: ProtocolDriver) : ProtocolDriver by protocolDriver {
+
+    @Test
+    fun `boolean config options are omitted without client opt in`() = checkBooleanConfigOptions(false)
+
+    @Test
+    fun `boolean config options are retained with client opt in`() = checkBooleanConfigOptions(true)
+
+    @OptIn(UnstableApi::class)
+    private fun checkBooleanConfigOptions(supported: Boolean) = testWithProtocols { clientProtocol, agentProtocol ->
+        val select = SessionConfigOption.select("mode", "Mode", "fast", SessionConfigSelectOptions.Flat(
+            listOf(SessionConfigSelectOption(SessionConfigValueId("fast"), "Fast"))))
+        val options = listOf(select, SessionConfigOption.boolean("enabled", "Enabled", true))
+        val expected = if (supported) options else listOf(select)
+        fun agentSession(id: SessionId): AgentSession = object : TestAgentSession(id) {
+            override val configOptions: List<SessionConfigOption> = options
+            override suspend fun setConfigOption(configId: SessionConfigId, value: SessionConfigOptionValue, _meta: JsonElement?) =
+                SetSessionConfigOptionResponse(options)
+            override suspend fun prompt(content: List<ContentBlock>, _meta: JsonElement?): Flow<Event> = flow {
+                emit(Event.SessionUpdateEvent(SessionUpdate.ConfigOptionUpdate(options)))
+            }
+        }
+        Agent(agentProtocol, object : AgentSupport {
+            override suspend fun initialize(clientInfo: ClientInfo) = AgentInfo(clientInfo.protocolVersion, AgentCapabilities(
+                loadSession = true, sessionCapabilities = SessionCapabilities(fork = SessionForkCapabilities(), resume = SessionResumeCapabilities())))
+            override suspend fun createSession(sessionParameters: SessionCreationParameters) = agentSession(SessionId("new"))
+            override suspend fun loadSession(sessionId: SessionId, sessionParameters: SessionCreationParameters) = agentSession(sessionId)
+            override suspend fun resumeSession(sessionId: SessionId, sessionParameters: SessionCreationParameters) = agentSession(sessionId)
+            override suspend fun forkSession(sessionId: SessionId, sessionParameters: SessionCreationParameters) = agentSession(SessionId("fork"))
+        })
+        val client = Client(clientProtocol)
+        client.initialize(ClientInfo(capabilities = ClientCapabilities(session = if (supported) ClientSessionCapabilities(
+            configOptions = SessionConfigOptionsCapabilities(boolean = BooleanConfigOptionCapabilities())) else null)))
+        val parameters = SessionCreationParameters("/test/path", emptyList())
+        val session = client.newSession(parameters) { _, _ -> TestClientSessionOperations() }
+        assertEquals(expected, session.configOptions.value)
+        assertEquals(expected, session.setConfigOption(SessionConfigId("mode"), SessionConfigOptionValue.StringValue("fast")).configOptions)
+        val update = session.prompt(listOf(ContentBlock.Text("Continue"))).toList()
+            .filterIsInstance<Event.SessionUpdateEvent>().single().update
+        assertEquals(SessionUpdate.ConfigOptionUpdate(expected), update)
+        assertEquals(expected, AcpMethod.AgentMethods.V1.SessionLoad(clientProtocol,
+            LoadSessionRequest(SessionId("load"), parameters.cwd, parameters.mcpServers)).configOptions)
+        assertEquals(expected, AcpMethod.AgentMethods.V1.SessionResume(clientProtocol,
+            ResumeSessionRequest(SessionId("resume"), parameters.cwd, parameters.mcpServers)).configOptions)
+        assertEquals(expected, AcpMethod.AgentMethods.V1.SessionFork(clientProtocol,
+            ForkSessionRequest(session.sessionId, parameters.cwd, parameters.mcpServers)).configOptions)
+    }
+
+    @Test
+    @OptIn(UnstableApi::class)
+    fun `set config option answers a session that opened without config options`() = testWithProtocols { clientProtocol, agentProtocol ->
+        val options = listOf(SessionConfigOption.select("mode", "Mode", "fast", SessionConfigSelectOptions.Flat(
+            listOf(SessionConfigSelectOption(SessionConfigValueId("fast"), "Fast")))))
+        Agent(agentProtocol, TestAgentSupport {
+            object : TestAgentSession() {
+                override suspend fun setConfigOption(configId: SessionConfigId, value: SessionConfigOptionValue, _meta: JsonElement?) =
+                    SetSessionConfigOptionResponse(options)
+            }
+        })
+        val client = Client(clientProtocol)
+        client.initialize(ClientInfo())
+        val session = client.newSession(SessionCreationParameters("/test/path", emptyList())) { _, _ -> TestClientSessionOperations() }
+
+        assertFalse(session.configOptionsSupported)
+        assertEquals(options, session.setConfigOption(SessionConfigId("mode"), SessionConfigOptionValue.StringValue("fast")).configOptions)
+    }
+
+    @Test
+    fun `prompt flow rejects notices without opt in`() = testWithProtocols { clientProtocol, agentProtocol ->
+        Agent(agentProtocol, TestAgentSupport {
+            object : TestAgentSession() {
+                override suspend fun prompt(content: List<ContentBlock>, _meta: JsonElement?): Flow<Event> = flow {
+                    emit(Event.SessionUpdateEvent(SessionUpdate.Notice(Notice(NoticeSeverity.Info, "Advisory"))))
+                }
+            }
+        })
+        val client = Client(clientProtocol)
+        client.initialize(ClientInfo())
+        val session = client.newSession(SessionCreationParameters("/test/path", emptyList())) { _, _ ->
+            object : TestClientSessionOperations() {}
+        }
+        val received = mutableListOf<Event>()
+        val error = assertFailsWith<com.agentclientprotocol.protocol.JsonRpcException> {
+            session.prompt(listOf(ContentBlock.Text("Continue"))).toList(received)
+        }
+        assertEquals(-32603, error.code)
+        assertTrue(received.isEmpty(), "unsupported notice must not reach the peer")
+    }
+
+    @Test
+    fun `v1 notices and compaction preserve order during loading idle and prompts`() = testWithProtocols { clientProtocol, agentProtocol ->
+        val replay = listOf(
+            SessionUpdate.CompactionSummaryChunk(CompactionSummaryChunk("c1", ContentBlock.Text("Retained"))),
+            SessionUpdate.CompactionUpdate(CompactionUpdate("c1", CompactionStatus.Completed,
+                error = MaybeUndefined.Null, _meta = MaybeUndefined.Null)),
+        )
+        val live = listOf(
+            SessionUpdate.Notice(Notice(NoticeSeverity.Unknown("_vendor"), "Model changed")),
+            SessionUpdate.CompactionUpdate(CompactionUpdate("c2", CompactionStatus.InProgress)),
+        )
+        val turn = listOf(
+            SessionUpdate.CompactionSummaryChunk(CompactionSummaryChunk("c2", ContentBlock.Text("Summary"))),
+            SessionUpdate.Notice(Notice(NoticeSeverity.Info, "Working")),
+            SessionUpdate.CompactionUpdate(CompactionUpdate("c2", CompactionStatus.Completed,
+                summary = MaybeUndefined.Null)),
+        )
+        val finishReplay = CompletableDeferred<Unit>()
+        val updates = Channel<SessionUpdate>(Channel.UNLIMITED)
+        val support = TestAgentSupport(AgentCapabilities(loadSession = true)) {
+            object : TestAgentSession() {
+                override suspend fun replayHistory() {
+                    val client = currentCoroutineContext().client
+                    replay.forEach { client.notify(it) }
+                    finishReplay.await()
+                }
+                override suspend fun postInitialize() {
+                    val client = currentCoroutineContext().client
+                    live.forEach { client.notify(it) }
+                }
+                override suspend fun prompt(content: List<ContentBlock>, _meta: JsonElement?): Flow<Event> = flow {
+                    turn.forEach { emit(Event.SessionUpdateEvent(it)) }
+                }
+            }
+        }
+        Agent(agentProtocol, support)
+        val client = Client(clientProtocol)
+        client.initialize(ClientInfo(capabilities = ClientCapabilities(
+            session = ClientSessionCapabilities(notices = NoticeCapabilities(), compaction = CompactionCapabilities())
+        )))
+        val opening = async {
+            client.loadSession(SessionId("test-session-id"), SessionCreationParameters("/test/path", emptyList()),
+                object : TestClientSessionOperations() {
+                    override suspend fun notify(event: SessionEvent) {
+                        if (event is SessionEvent.Update) updates.send(event.update)
+                    }
+                })
+        }
+
+        assertEquals(replay, List(replay.size) { updates.receive() })
+        assertFalse(opening.isCompleted, "updates should arrive before the load response")
+        finishReplay.complete(Unit)
+        val session = opening.await()
+        assertEquals(live, List(live.size) { updates.receive() })
+        val events = session.prompt(listOf(ContentBlock.Text("Continue"))).toList()
+        assertEquals(turn, events.filterIsInstance<Event.SessionUpdateEvent>().map { it.update })
+        assertEquals(StopReason.END_TURN, events.filterIsInstance<Event.PromptResponseEvent>().single().response.stopReason)
+        assertTrue(updates.tryReceive().isFailure, "prompt updates should be delivered once through the prompt flow")
+    }
 
     @Test
     fun `call file system from agent`() = testWithProtocols { clientProtocol, agentProtocol ->
