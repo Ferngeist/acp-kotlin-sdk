@@ -213,8 +213,9 @@ public sealed class SessionUpdate {
     @Serializable
     @SerialName("available_commands_update")
     public data class AvailableCommandsUpdate(
-        val availableCommands: List<AvailableCommand>
-    ) : SessionUpdate()
+        val availableCommands: List<AvailableCommand>,
+        override val _meta: JsonElement? = null
+    ) : SessionUpdate(), AcpWithMeta
 
     /**
      * The current mode of the session has changed
@@ -224,8 +225,9 @@ public sealed class SessionUpdate {
     @Serializable
     @SerialName("current_mode_update")
     public data class CurrentModeUpdate(
-        val currentModeId: SessionModeId
-    ) : SessionUpdate()
+        val currentModeId: SessionModeId,
+        override val _meta: JsonElement? = null
+    ) : SessionUpdate(), AcpWithMeta
 
     /**
      * Configuration options have been updated.

@@ -456,7 +456,7 @@ class SessionUpdateConversionTest {
     }
 
     @Test
-    fun `a commands update with meta cannot be represented in v1`() {
+    fun `a commands update keeps its meta in both directions`() {
         val v2 = SessionUpdate.AvailableCommandsUpdate(
             AvailableCommandsUpdate(
                 availableCommands = emptyList(),
@@ -464,7 +464,8 @@ class SessionUpdateConversionTest {
             ),
         )
 
-        assertFailsWith<ProtocolConversionException> { v2.toV1() }
+        val v1 = assertIs<V1SessionUpdate.AvailableCommandsUpdate>(v2.toV1().single())
+        assertEquals(v2, v1.toV2().let(SessionUpdate::AvailableCommandsUpdate))
     }
 
     @Test

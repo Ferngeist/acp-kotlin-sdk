@@ -75,19 +75,10 @@ public fun V1AvailableCommand.toV2(): AvailableCommand = AvailableCommand(
  * Converts this v2 commands update to the v1 session update that carries it.
  *
  * Commands whose own conversion fails are skipped, mirroring the Rust conversion.
- *
- * @throws ProtocolConversionException if [AvailableCommandsUpdate._meta] is set — v1's
- * commands update has no metadata field, so it would be silently dropped
  */
 @UnstableApi
-public fun AvailableCommandsUpdate.toV1(): V1SessionUpdate.AvailableCommandsUpdate {
-    if (_meta != null) {
-        throw ProtocolConversionException(
-            "v2 AvailableCommandsUpdate with _meta cannot be represented in v1, " +
-                "whose available_commands_update has no _meta field"
-        )
-    }
-    return V1SessionUpdate.AvailableCommandsUpdate(
+public fun AvailableCommandsUpdate.toV1(): V1SessionUpdate.AvailableCommandsUpdate =
+    V1SessionUpdate.AvailableCommandsUpdate(
         availableCommands = availableCommands.mapNotNull { command ->
             try {
                 command.toV1()
@@ -95,8 +86,8 @@ public fun AvailableCommandsUpdate.toV1(): V1SessionUpdate.AvailableCommandsUpda
                 null
             }
         },
+        _meta = _meta,
     )
-}
 
 /**
  * Converts this v1 commands update to its v2 equivalent.
@@ -105,7 +96,7 @@ public fun AvailableCommandsUpdate.toV1(): V1SessionUpdate.AvailableCommandsUpda
  */
 @UnstableApi
 public fun V1SessionUpdate.AvailableCommandsUpdate.toV2(): AvailableCommandsUpdate =
-    AvailableCommandsUpdate(availableCommands = availableCommands.map { it.toV2() })
+    AvailableCommandsUpdate(availableCommands = availableCommands.map { it.toV2() }, _meta = _meta)
 
 /**
  * Converts this v2 config options update to the v1 session update that carries it.
