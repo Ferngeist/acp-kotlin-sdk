@@ -648,6 +648,19 @@ abstract class ProtocolTest(protocolDriver: ProtocolDriver) : ProtocolDriver by 
     }
 
     @Test
+    fun `INVALID_PARAMS keeps the error data`() = testWithProtocols { clientProtocol, agentProtocol ->
+        val data = buildJsonObject { put("field", "cwd") }
+        agentProtocol.setRequestHandler(TestMethod) { request ->
+            throw AcpExpectedError("Invalid parameters provided", data)
+        }
+
+        val error = assertFailsWith<AcpExpectedError> {
+            clientProtocol.sendRequest(TestMethod, TestRequest("Test"))
+        }
+        assertEquals(data, error.data)
+    }
+
+    @Test
     fun `params that do not decode are rejected with INVALID_PARAMS`() = testWithProtocols { clientProtocol, agentProtocol ->
         agentProtocol.setRequestHandler(TestMethod) { request ->
             TestResponse("should not reach here")

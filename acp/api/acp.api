@@ -795,9 +795,11 @@ public final class com/agentclientprotocol/common/TerminalOperations$DefaultImpl
 }
 
 public final class com/agentclientprotocol/protocol/AcpExpectedError : java/lang/Exception, kotlinx/coroutines/CopyableThrowable {
-	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun createCopy ()Lcom/agentclientprotocol/protocol/AcpExpectedError;
 	public synthetic fun createCopy ()Ljava/lang/Throwable;
+	public final fun getData ()Lkotlinx/serialization/json/JsonElement;
 	public fun getMessage ()Ljava/lang/String;
 }
 

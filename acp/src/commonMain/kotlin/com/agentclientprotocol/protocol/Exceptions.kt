@@ -10,10 +10,15 @@ import kotlinx.serialization.json.JsonElement
 
 /**
  * An exception that gracefully handled and passed to the counterpart.
+ *
+ * @property data the `data` of the JSON-RPC error
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-public class AcpExpectedError(override val message: String) : Exception(message), CopyableThrowable<AcpExpectedError> {
-    override fun createCopy(): AcpExpectedError = AcpExpectedError(message).also { it.addSuppressed(this) }
+public class AcpExpectedError(
+    override val message: String,
+    public val data: JsonElement? = null,
+) : Exception(message), CopyableThrowable<AcpExpectedError> {
+    override fun createCopy(): AcpExpectedError = AcpExpectedError(message, data).also { it.addSuppressed(this) }
 }
 
 /**
@@ -74,7 +79,7 @@ internal class IncomingRequestCancelledException(
  * Convert an exception to a [JsonRpcError] wire representation.
  */
 internal fun Throwable.toJsonRpcError(): JsonRpcError = when (this) {
-    is AcpExpectedError -> JsonRpcError(JsonRpcErrorCode.INVALID_PARAMS.code, this.message)
+    is AcpExpectedError -> JsonRpcError(JsonRpcErrorCode.INVALID_PARAMS.code, this.message, this.data)
     is JsonRpcException -> JsonRpcError(this.code, this.message, this.data)
     is SerializationException -> JsonRpcError(JsonRpcErrorCode.PARSE_ERROR.code, this.message ?: "Serialization error")
     is IncomingRequestCancelledException ->
@@ -90,7 +95,7 @@ internal fun Throwable.toJsonRpcError(): JsonRpcError = when (this) {
 internal fun JsonRpcException.toProtocolException(): Exception {
     return when (this.code) {
         JsonRpcErrorCode.PARSE_ERROR.code -> SerializationException(this.message, this)
-        JsonRpcErrorCode.INVALID_PARAMS.code -> AcpExpectedError(this.message)
+        JsonRpcErrorCode.INVALID_PARAMS.code -> AcpExpectedError(this.message, this.data)
         JsonRpcErrorCode.CANCELLED.code -> AcpRequestCancelledException(this.message, this.data, this)
         else -> this
     }
