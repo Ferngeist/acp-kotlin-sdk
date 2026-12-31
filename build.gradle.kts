@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.16.3" apply false
 }
 
-private val buildNumber: String? = System.getenv("GITHUB_RUN_NUMBER")
+private val buildNumber: String? = System.getenv("ACP_BUILD_NUMBER")
 private val isReleasePublication = System.getenv("RELEASE_PUBLICATION")?.toBoolean() ?: false
 
 private val baseVersion = "0.37.0"

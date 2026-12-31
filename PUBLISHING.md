@@ -21,8 +21,8 @@ Published coordinates use the group `com.agentclientprotocol`. The published Gra
 | Environment                    | Effective version                   |
 |--------------------------------|-------------------------------------|
 | `RELEASE_PUBLICATION=true`     | `baseVersion`                       |
-| `GITHUB_RUN_NUMBER` is absent  | `baseVersion-SNAPSHOT`              |
-| `GITHUB_RUN_NUMBER` is present | `baseVersion-dev-GITHUB_RUN_NUMBER` |
+| `ACP_BUILD_NUMBER` is absent   | `baseVersion-SNAPSHOT`              |
+| `ACP_BUILD_NUMBER` is present  | `baseVersion-dev-ACP_BUILD_NUMBER`  |
 
 When changing the release version:
 
@@ -103,7 +103,7 @@ Workflow behavior:
 2. Set up Temurin JDK 21.
 3. Run `./gradlew clean build`.
 4. Run `./gradlew publishAllPublicationsToSpaceRepository`.
-5. Derive the development version from `GITHUB_RUN_NUMBER`.
+5. Derive the development version from `ACP_BUILD_NUMBER`.
 
 The workflow requires the `SPACE_USERNAME` and `SPACE_PASSWORD` GitHub secrets. A successful local build does not prove that CI credentials or the remote repository are available.
 
